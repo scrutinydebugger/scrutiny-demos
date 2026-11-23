@@ -1,0 +1,39 @@
+{
+    "folders": [
+        "src",
+        "xtask/src"
+    ],
+    "include_patterns": [
+        "*.rs",
+        "*.py"
+    ],
+    "exclude_patterns": [
+        "target/*"
+    ],
+    "project": "Scrutiny Debugger",
+    "repo": "github.com/scrutinydebugger/scrutiny-demos",
+    "license": "MIT - See LICENSE file",
+    "copyright_owner": "Scrutiny Debugger",
+    "copyright_start_date": "2026",
+    "copyright_end_date": "2026",
+    "files": {
+        "src/main.rs": {
+            "docstring": "Entry point. Initializes the hardware, the USB serial port, Scrutiny and the periodic interrupts"
+        },
+        "src/app.rs": {
+            "docstring": "The application: main loop and the work done in each periodic interrupt"
+        },
+        "src/scrutiny_integration.rs": {
+            "docstring": "Integration of scrutiny-embedded-rust. Bridges the USB serial port to the Scrutiny main handler"
+        },
+        "src/usb_serial.rs": {
+            "docstring": "USB virtual serial port (CDC-ACM) running in Embassy tasks, exposed to the main loop through byte FIFOs"
+        },
+        "src/timer_isr.rs": {
+            "docstring": "Hardware timers generating the 1 kHz and 10 kHz interrupts"
+        },
+        "xtask/src/main.rs": {
+            "docstring": "Build tasks of the demo: build with Scrutiny post build steps and flash. Invoked with \"cargo xtask\""
+        }
+    }
+}
