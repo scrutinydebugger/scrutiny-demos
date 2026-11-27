@@ -1,33 +1,33 @@
 {
     "/Counters/Main loop": {
-        "target": "/global/stm32f4_rust_demo/app/APP/main_loop_counter/value/value"
+        "target": "/static/stm32f4_rust_demo/app/APP/main_loop_counter"
     },
     "/Counters/Task 1KHz": {
-        "target": "/global/stm32f4_rust_demo/app/APP/task_1khz_counter/value/value"
+        "target": "/static/stm32f4_rust_demo/app/APP/task_1khz_counter"
     },
     "/Counters/Task 10KHz": {
-        "target": "/global/stm32f4_rust_demo/app/APP/task_10khz_counter/value/value"
+        "target": "/static/stm32f4_rust_demo/app/APP/task_10khz_counter"
     },
     "/IO/Input/User button": {
-        "target": "/global/stm32f4_rust_demo/app/APP/user_button_pressed/value/value"
+        "target": "/static/stm32f4_rust_demo/app/APP/user_button_pressed"
     },
     "/IO/Output/LED Orange (LD3)": {
-        "target": "/global/stm32f4_rust_demo/app/APP/led_orange_on/value/value",
+        "target": "/static/stm32f4_rust_demo/app/APP/led_orange_on",
         "min": 0,
         "max": 1
     },
     "/IO/Output/LED Red (LD5)": {
-        "target": "/global/stm32f4_rust_demo/app/APP/led_red_on/value/value",
+        "target": "/static/stm32f4_rust_demo/app/APP/led_red_on",
         "min": 0,
         "max": 1
     },
     "/IO/Output/LED Blue (LD6)": {
-        "target": "/global/stm32f4_rust_demo/app/APP/led_blue_on/value/value",
+        "target": "/static/stm32f4_rust_demo/app/APP/led_blue_on",
         "min": 0,
         "max": 1
     },
     "/Heartbeat/Green LED half period (ms)": {
-        "target": "/global/stm32f4_rust_demo/app/APP/led_blink_half_period_ms/value/value",
+        "target": "/static/stm32f4_rust_demo/app/APP/led_blink_half_period_ms",
         "min": 10,
         "max": 5000
     }

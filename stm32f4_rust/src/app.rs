@@ -13,7 +13,6 @@ use embassy_time::Instant;
 use crate::scrutiny_integration::{LOOP_1KHZ, LOOP_10KHZ, LOOP_IDLE, ScrutinyIntegration};
 use crate::volatile_cell::VolatileCell;
 
-#[unsafe(no_mangle)]
 pub static APP: App = App::new();
 
 /// I/Os of the STM32F411 Discovery board used by this demo.
