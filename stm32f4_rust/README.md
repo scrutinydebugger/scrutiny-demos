@@ -75,7 +75,7 @@ The variables are members of the global ``APP`` in ``src/app.rs``. The members a
 
 The accelerometer of the LSM303 e-compass is read on I2C1 (SCL: PB6, SDA: PB9) at 100 kHz with the configuration of the ST BSP used by the C demo:
 400 Hz output data rate, +/-4 g full scale, high resolution, axes rotated to match the orientation of the board.
-It is read once per iteration of the main loop with a blocking I2C transfer, which slows down the main loop. If the accelerometer does not answer at startup, a warning is logged and the values stay at 0.
+It is read once per iteration of the main loop with a blocking I2C transfer, which slows down the main loop. If the accelerometer does not answer at startup, the values stay at 0.
 
 ## Required hardware
 
@@ -120,7 +120,5 @@ Flashing does not rebuild. Run ``cargo xtask build`` first.
 > [!IMPORTANT]
 > Always flash the ``_tagged`` firmware. The untagged firmware does not have a firmware ID matching the SFD and the server will not recognize it.
 > For this reason, ``cargo run`` is not configured.
-
-To see the ``defmt`` logs, attach to the running firmware with ``probe-rs attach --chip STM32F411VETx target/thumbv7em-none-eabihf/release/stm32f4_rust_demo_tagged.elf``
 
 On Linux, probe-rs needs access to the ST-Link USB device. See the [probe-rs setup guide](https://probe.rs/docs/getting-started/probe-setup/) for the udev rules.

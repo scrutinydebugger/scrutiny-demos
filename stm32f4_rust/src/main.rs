@@ -23,7 +23,7 @@ use stm32f4xx_hal::otg_fs::USB;
 use stm32f4xx_hal::pac;
 use stm32f4xx_hal::prelude::*;
 use stm32f4xx_hal::rcc;
-use {defmt_rtt as _, panic_probe as _};
+use panic_probe as _;
 
 /// Clock tree for the 8 MHz HSE of the Discovery board: SYSCLK = 96 MHz, USB = 48 MHz.
 fn make_clock_config() -> rcc::Config {
@@ -37,10 +37,9 @@ fn make_clock_config() -> rcc::Config {
 
 #[entry]
 fn main() -> ! {
-    let dp = defmt::unwrap!(pac::Peripherals::take());
-    let cp = defmt::unwrap!(cortex_m::Peripherals::take());
+    let dp = pac::Peripherals::take().unwrap();
+    let cp = cortex_m::Peripherals::take().unwrap();
     let mut rcc = dp.RCC.freeze(make_clock_config());
-    defmt::info!("Scrutiny STM32F4 Rust bare metal demo started");
 
     let gpioa = dp.GPIOA.split(&mut rcc);
     let gpiob = dp.GPIOB.split(&mut rcc);
@@ -60,13 +59,7 @@ fn main() -> ! {
 
     // Same bus speed as the ST BSP.
     let i2c = I2c::new(dp.I2C1, (gpiob.pb6, gpiob.pb9), 100.kHz(), &mut rcc);
-    let accelerometer = match accelerometer::Accelerometer::new(i2c) {
-        Ok(accelerometer) => Some(accelerometer),
-        Err(e) => {
-            defmt::warn!("Accelerometer not available: {}", defmt::Debug2Format(&e));
-            None
-        }
-    };
+    let accelerometer = accelerometer::Accelerometer::new(i2c).ok();
 
     let usb = USB::new(
         (dp.OTG_FS_GLOBAL, dp.OTG_FS_DEVICE, dp.OTG_FS_PWRCLK),
@@ -81,7 +74,7 @@ fn main() -> ! {
 
     // Free running 32 bits counter at 1 MHz. Time reference of the main loop.
     let mut time_reference = dp.TIM2.counter_us(&mut rcc);
-    defmt::unwrap!(time_reference.start(u32::MAX.micros()));
+    time_reference.start(u32::MAX.micros()).unwrap();
 
     timer_isr::start(&mut nvic, dp.TIM3, dp.TIM4, timing_pin_1khz, timing_pin_10khz, &mut rcc);
 

@@ -1,16 +1,12 @@
 [target.thumbv7em-none-eabihf]
 rustflags = [
     "-C", "link-arg=-Tlink.x",
-    "-C", "link-arg=-Tdefmt.x",
     "-C", "link-arg=--nmagic",
     "-C", "dwarf-version=4",
 ]
 
 [build]
 target = "thumbv7em-none-eabihf"
-
-[env]
-DEFMT_LOG = "info"
 
 [alias]
 # build.target is the microcontroller, the xtask must be built for the host

@@ -17,18 +17,16 @@ test = false
 bench = false
 
 [dependencies]
-scrutiny-embedded-rust = { git = "https://github.com/scrutinydebugger/scrutiny-embedded-rust", branch = "master" }
+scrutiny-embedded-rust = { git = "https://github.com/scrutinydebugger/scrutiny-embedded-rust", tag = "v0.1.0" }
 
-stm32f4xx-hal = { version = "0.23.0", features = ["stm32f411", "usb_fs", "defmt"] }
+stm32f4xx-hal = { version = "0.23.0", features = ["stm32f411", "usb_fs"] }
 usb-device = "0.3.2"
 usbd-serial = "0.2.2"
 
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = "0.7.5"
 critical-section = "1.2.0"
-defmt = "1.0.1"
-defmt-rtt = "1.0.0"
-panic-probe = { version = "1.0.0", features = ["print-defmt"] }
+panic-probe = "1.0.0"
 static_cell = "2.1.1"
 heapless = "0.9"
 

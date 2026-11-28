@@ -101,9 +101,9 @@ pub fn start(usb: USB, nvic: &mut NVIC) -> UsbSerial {
         .product("STM32F4 Rust Bare Metal Demo")
         .serial_number("00000001");
     let builder = UsbDeviceBuilder::new(usb_bus, UsbVidPid(0x16c0, 0x27dd)).device_class(USB_CLASS_CDC);
-    let builder = defmt::unwrap!(builder.strings(&[strings]).ok());
-    let builder = defmt::unwrap!(builder.max_power(100).ok());
-    let builder = defmt::unwrap!(builder.max_packet_size_0(64).ok());
+    let builder = builder.strings(&[strings]).ok().unwrap();
+    let builder = builder.max_power(100).ok().unwrap();
+    let builder = builder.max_packet_size_0(64).ok().unwrap();
     let device = builder.build();
 
     let (rx_producer, rx_consumer) = RX_QUEUE.take().split();
@@ -138,7 +138,7 @@ fn OTG_FS() {
     static mut STATE: Option<UsbIsrState> = None;
     let state = STATE.get_or_insert_with(|| {
         let handover = critical_section::with(|cs| USB_HANDOVER.borrow_ref_mut(cs).take());
-        defmt::unwrap!(handover)
+        handover.unwrap()
     });
 
     state.device.poll(&mut [&mut state.serial]);

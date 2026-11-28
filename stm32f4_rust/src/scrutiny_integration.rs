@@ -48,7 +48,7 @@ impl ScrutinyIntegration {
         config.set_datalogger_buffer(DATALOGGING_BUFFER.init([0; DATALOGGING_BUFFER_SIZE]), None);
         config.display_name = "STM32F4 Rust Bare Metal Demo";
 
-        let main_handler = defmt::unwrap!(MainHandler::new(config), "Invalid Scrutiny configuration");
+        let main_handler = MainHandler::new(config).expect("Invalid Scrutiny configuration");
         Self { main_handler, usb }
     }
 

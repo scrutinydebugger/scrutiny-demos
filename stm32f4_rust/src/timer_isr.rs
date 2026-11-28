@@ -45,8 +45,8 @@ pub fn start(
 ) {
     let mut timer_1khz = tim3.counter_hz(rcc);
     let mut timer_10khz = tim4.counter_hz(rcc);
-    defmt::unwrap!(timer_1khz.start(1.kHz()));
-    defmt::unwrap!(timer_10khz.start(10.kHz()));
+    timer_1khz.start(1.kHz()).unwrap();
+    timer_10khz.start(10.kHz()).unwrap();
     timer_1khz.listen(Event::Update);
     timer_10khz.listen(Event::Update);
 
@@ -75,7 +75,7 @@ fn TIM3() {
     static mut TASK: Option<Task1kHz> = None;
     let task = TASK.get_or_insert_with(|| {
         let handover = critical_section::with(|cs| TASK_1KHZ_HANDOVER.borrow_ref_mut(cs).take());
-        defmt::unwrap!(handover)
+        handover.unwrap()
     });
 
     task.timing_pin.set_high();
@@ -89,7 +89,7 @@ fn TIM4() {
     static mut TASK: Option<Task10kHz> = None;
     let task = TASK.get_or_insert_with(|| {
         let handover = critical_section::with(|cs| TASK_10KHZ_HANDOVER.borrow_ref_mut(cs).take());
-        defmt::unwrap!(handover)
+        handover.unwrap()
     });
 
     task.timing_pin.set_high();
