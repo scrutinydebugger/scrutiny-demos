@@ -1,0 +1,48 @@
+{
+    "/Counters/Main loop": {
+        "target": "/static/stm32f4_rust_demo/app/APP/main_loop_counter"
+    },
+    "/Counters/Task 1KHz": {
+        "target": "/static/stm32f4_rust_demo/app/APP/task_1khz_counter"
+    },
+    "/Counters/Task 10KHz": {
+        "target": "/static/stm32f4_rust_demo/app/APP/task_10khz_counter"
+    },
+    "/IO/Input/User button": {
+        "target": "/static/stm32f4_rust_demo/app/APP/user_button_pressed"
+    },
+    "/IO/Output/LED Green (LD4)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/led_green_on",
+        "min": 0,
+        "max": 1
+    },
+    "/IO/Output/LED Orange (LD3)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/led_orange_on",
+        "min": 0,
+        "max": 1
+    },
+    "/IO/Output/LED Red (LD5)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/led_red_on",
+        "min": 0,
+        "max": 1
+    },
+    "/IO/Output/LED Blue (LD6)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/led_blue_on",
+        "min": 0,
+        "max": 1
+    },
+    "/Heartbeat/Half period (ms)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/heartbeat_half_period_ms",
+        "min": 10,
+        "max": 5000
+    },
+    "/IMU/Accel_X (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_x_g"
+    },
+    "/IMU/Accel_Y (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_y_g"
+    },
+    "/IMU/Accel_Z (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_z_g"
+    }
+}

@@ -1,0 +1,13 @@
+[target.thumbv7em-none-eabihf]
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+    "-C", "link-arg=--nmagic",
+    "-C", "dwarf-version=4",
+]
+
+[build]
+target = "thumbv7em-none-eabihf"
+
+[alias]
+# build.target is the microcontroller, the xtask must be built for the host
+xtask = "run --package xtask --target host-tuple --"

@@ -1,0 +1,73 @@
+//!    scrutiny_integration.rs
+//!        Integration of scrutiny-embedded-rust. Bridges the USB serial port to the Scrutiny
+//!        main handler
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
+
+use scrutiny_embedded_rust::config::Config;
+use scrutiny_embedded_rust::loop_handler::{FixedFreqLoopHandler, LoopHandler, VariableFreqLoopHandler};
+use scrutiny_embedded_rust::main_handler::MainHandler;
+use static_cell::StaticCell;
+
+use crate::usb_serial::UsbSerial;
+
+const RX_BUFFER_SIZE: usize = 128;
+const TX_BUFFER_SIZE: usize = 256;
+const DATALOGGING_BUFFER_SIZE: usize = 16384;
+const CHUNK_SIZE: usize = 64;
+
+/// Number of 100ns steps in one period of a loop running at `freq_hz`.
+const fn timestep_100ns(freq_hz: u32) -> u32 {
+    10_000_000 / freq_hz
+}
+
+pub static LOOP_1KHZ: FixedFreqLoopHandler = FixedFreqLoopHandler::new("1KHz", timestep_100ns(1_000));
+pub static LOOP_10KHZ: FixedFreqLoopHandler = FixedFreqLoopHandler::new("10KHz", timestep_100ns(10_000));
+pub static LOOP_IDLE: VariableFreqLoopHandler = VariableFreqLoopHandler::new("Idle");
+static LOOP_HANDLERS: [&LoopHandler; 3] = [LOOP_1KHZ.handler(), LOOP_10KHZ.handler(), LOOP_IDLE.handler()];
+
+/// Owns the Scrutiny main handler and the USB serial port it communicates through.
+pub struct ScrutinyIntegration {
+    main_handler: MainHandler<'static, 'static>,
+    usb: UsbSerial,
+}
+
+impl ScrutinyIntegration {
+    /// Builds the Scrutiny configuration and the main handler. Can only be called once.
+    pub fn new(usb: UsbSerial) -> Self {
+        static RX_BUFFER: StaticCell<[u8; RX_BUFFER_SIZE]> = StaticCell::new();
+        static TX_BUFFER: StaticCell<[u8; TX_BUFFER_SIZE]> = StaticCell::new();
+        static DATALOGGING_BUFFER: StaticCell<[u8; DATALOGGING_BUFFER_SIZE]> = StaticCell::new();
+
+        let mut config = Config::new();
+        config.set_buffers(RX_BUFFER.init([0; RX_BUFFER_SIZE]), TX_BUFFER.init([0; TX_BUFFER_SIZE]));
+        config.set_loops(&LOOP_HANDLERS);
+        config.set_datalogger_buffer(DATALOGGING_BUFFER.init([0; DATALOGGING_BUFFER_SIZE]), None);
+        config.display_name = "STM32F4 Rust Bare Metal Demo";
+
+        let main_handler = MainHandler::new(config).expect("Invalid Scrutiny configuration");
+        Self { main_handler, usb }
+    }
+
+    /// Moves data between the USB serial port and Scrutiny, then runs the main handler. Never blocks.
+    pub fn process(&mut self, timestep_100ns: u32) {
+        let mut buffer = [0u8; CHUNK_SIZE];
+
+        let rx_len = self.usb.read(&mut buffer);
+        if rx_len > 0 {
+            self.main_handler.receive_data(&buffer[..rx_len]);
+        }
+
+        self.main_handler.process(timestep_100ns);
+
+        // Only pop what the TX queue can accept so that no data is lost.
+        let max_len = core::cmp::min(buffer.len(), self.usb.tx_free_space());
+        if max_len > 0 && self.main_handler.data_to_send() > 0 {
+            let len = self.main_handler.pop_data(&mut buffer[..max_len]) as usize;
+            self.usb.write(&buffer[..len]);
+        }
+    }
+}
