@@ -11,6 +11,11 @@
     "/IO/Input/User button": {
         "target": "/static/stm32f4_rust_demo/app/APP/user_button_pressed"
     },
+    "/IO/Output/LED Green (LD4)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/led_green_on",
+        "min": 0,
+        "max": 1
+    },
     "/IO/Output/LED Orange (LD3)": {
         "target": "/static/stm32f4_rust_demo/app/APP/led_orange_on",
         "min": 0,
@@ -26,8 +31,8 @@
         "min": 0,
         "max": 1
     },
-    "/Heartbeat/Green LED half period (ms)": {
-        "target": "/static/stm32f4_rust_demo/app/APP/led_blink_half_period_ms",
+    "/Heartbeat/Half period (ms)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/heartbeat_half_period_ms",
         "min": 10,
         "max": 5000
     },

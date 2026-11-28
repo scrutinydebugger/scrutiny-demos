@@ -24,11 +24,12 @@ pub struct SharedVars {
     pub task_1khz_counter: VolatileCell<u32>,
     pub task_10khz_counter: VolatileCell<u32>,
 
-    /// Half period of the green LED heartbeat. Can be changed with Scrutiny.
-    pub led_blink_half_period_ms: VolatileCell<u32>,
+    /// Half period of the heartbeat on PC9. Can be changed with Scrutiny.
+    pub heartbeat_half_period_ms: VolatileCell<u32>,
 
     /// State of the I/Os of the board. Outputs can be changed with Scrutiny.
     pub user_button_pressed: VolatileCell<bool>,
+    pub led_green_on: VolatileCell<bool>,
     pub led_orange_on: VolatileCell<bool>,
     pub led_red_on: VolatileCell<bool>,
     pub led_blue_on: VolatileCell<bool>,
@@ -45,8 +46,9 @@ impl SharedVars {
             main_loop_counter: VolatileCell::new(0),
             task_1khz_counter: VolatileCell::new(0),
             task_10khz_counter: VolatileCell::new(0),
-            led_blink_half_period_ms: VolatileCell::new(500),
+            heartbeat_half_period_ms: VolatileCell::new(500),
             user_button_pressed: VolatileCell::new(false),
+            led_green_on: VolatileCell::new(false),
             led_orange_on: VolatileCell::new(false),
             led_red_on: VolatileCell::new(false),
             led_blue_on: VolatileCell::new(false),
@@ -64,7 +66,7 @@ pub struct Io {
     pub led_orange: PD13<Output>,
     pub led_red: PD14<Output>,
     pub led_blue: PD15<Output>,
-    /// Toggled with the green LED. Used to measure the heartbeat period with a scope.
+    /// Heartbeat. Used to measure the main loop timing with a scope.
     pub heartbeat_timing_pin: PC9<Output>,
 }
 
@@ -77,7 +79,7 @@ pub fn run_main_loop(
     time_reference: CounterUs<TIM2>,
 ) -> ! {
     let mut last_iteration_us = time_reference.now().ticks();
-    let mut last_led_toggle_us = last_iteration_us;
+    let mut last_heartbeat_toggle_us = last_iteration_us;
 
     loop {
         // The counter wraps around, wrapping_sub gives the right difference across a wrap.
@@ -85,11 +87,10 @@ pub fn run_main_loop(
         let timestep_100ns = us_to_100ns(now_us.wrapping_sub(last_iteration_us));
         last_iteration_us = now_us;
 
-        let led_half_period_us = APP.led_blink_half_period_ms.get().saturating_mul(1000);
-        if now_us.wrapping_sub(last_led_toggle_us) >= led_half_period_us {
-            io.led_green.toggle();
+        let heartbeat_half_period_us = APP.heartbeat_half_period_ms.get().saturating_mul(1000);
+        if now_us.wrapping_sub(last_heartbeat_toggle_us) >= heartbeat_half_period_us {
             io.heartbeat_timing_pin.toggle();
-            last_led_toggle_us = now_us;
+            last_heartbeat_toggle_us = now_us;
         }
         update_io(&mut io);
         if let Some(accelerometer) = accelerometer.as_mut() {
@@ -116,6 +117,7 @@ pub fn task_10khz() {
 
 fn update_io(io: &mut Io) {
     APP.user_button_pressed.set(io.user_button.is_high());
+    io.led_green.set_state(PinState::from(APP.led_green_on.get()));
     io.led_orange.set_state(PinState::from(APP.led_orange_on.get()));
     io.led_red.set_state(PinState::from(APP.led_red_on.get()));
     io.led_blue.set_state(PinState::from(APP.led_blue_on.get()));

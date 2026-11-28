@@ -52,7 +52,7 @@ The timings can be checked with a scope on these outputs:
 |-------|------------------------------------------------------------------------------------------|
 | PC7   | High while the 1KHz interrupt runs. Period and execution time of the interrupt           |
 | PC6   | High while the 10KHz interrupt runs. Period and execution time of the interrupt          |
-| PC9   | Toggled with the green LED heartbeat. 1 sec period with the default half period (500 ms) |
+| PC9   | Heartbeat toggled in the main loop. 1 sec period with the default half period (500 ms)   |
 
 ## Variables exposed to Scrutiny
 
@@ -64,15 +64,14 @@ The variables are members of the global ``APP`` in ``src/app.rs``. The members a
 | ``/Counters/Task 1KHz``                   | ``app::APP.task_1khz_counter``              | Read       |
 | ``/Counters/Task 10KHz``                  | ``app::APP.task_10khz_counter``             | Read       |
 | ``/IO/Input/User button``                 | ``app::APP.user_button_pressed``            | Read       |
+| ``/IO/Output/LED Green (LD4)``            | ``app::APP.led_green_on``                   | Read/Write |
 | ``/IO/Output/LED Orange (LD3)``           | ``app::APP.led_orange_on``                  | Read/Write |
 | ``/IO/Output/LED Red (LD5)``              | ``app::APP.led_red_on``                     | Read/Write |
 | ``/IO/Output/LED Blue (LD6)``             | ``app::APP.led_blue_on``                    | Read/Write |
-| ``/Heartbeat/Green LED half period (ms)`` | ``app::APP.led_blink_half_period_ms``       | Read/Write |
+| ``/Heartbeat/Half period (ms)``           | ``app::APP.heartbeat_half_period_ms``       | Read/Write |
 | ``/IMU/Accel_X (G)``                      | ``app::APP.accel_x_g``                      | Read       |
 | ``/IMU/Accel_Y (G)``                      | ``app::APP.accel_y_g``                      | Read       |
 | ``/IMU/Accel_Z (G)``                      | ``app::APP.accel_z_g``                      | Read       |
-
-The green LED (LD4) blinks in the main loop as a heartbeat.
 
 The accelerometer of the LSM303 e-compass is read on I2C1 (SCL: PB6, SDA: PB9) at 100 kHz with the configuration of the ST BSP used by the C demo:
 400 Hz output data rate, +/-4 g full scale, high resolution, axes rotated to match the orientation of the board.
