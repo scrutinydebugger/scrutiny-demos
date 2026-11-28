@@ -4,8 +4,7 @@
         "xtask/src"
     ],
     "include_patterns": [
-        "*.rs",
-        "*.py"
+        "*.rs"
     ],
     "exclude_patterns": [
         "target/*"
@@ -17,6 +16,9 @@
     "copyright_start_date": "2026",
     "copyright_end_date": "2026",
     "files": {
+        "build.rs": {
+            "docstring": "Makes memory.x available to the cortex-m-rt linker script"
+        },
         "src/main.rs": {
             "docstring": "Entry point. Initializes the hardware, the USB serial port, Scrutiny and the periodic interrupts"
         },

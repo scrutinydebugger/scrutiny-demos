@@ -19,6 +19,8 @@ pub struct VolatileCell<T: Copy> {
 
 impl<T: Copy> VolatileCell<T> {
     pub const fn new(value: T) -> Self {
+        // Required by the Sync implementation below. Evaluated at compile time when used to initialize a static.
+        assert!(core::mem::size_of::<T>() <= 4, "VolatileCell only supports types of 32 bits or less");
         Self {
             value: UnsafeCell::new(value),
         }

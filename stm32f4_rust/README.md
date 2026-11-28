@@ -88,6 +88,10 @@ It is read once per iteration of the main loop with a blocking I2C transfer, whi
 - [probe-rs](https://probe.rs) : ``cargo install probe-rs-tools --locked``
 - Scrutiny (``scrutiny`` in the PATH) for the post build steps
 
+## Prebuilt binary
+
+The prebuilt binary (ready to be flashed) and the Scrutiny Firmware File (.sfd) to be loaded onto the server can be found in the ``./prebuilt`` directory.
+
 ## Building
 
 ```bash
@@ -120,5 +124,7 @@ Flashing does not rebuild. Run ``cargo xtask build`` first.
 > [!IMPORTANT]
 > Always flash the ``_tagged`` firmware. The untagged firmware does not have a firmware ID matching the SFD and the server will not recognize it.
 > For this reason, ``cargo run`` is not configured.
+
+If the firmware does not start after flashing (no USB serial port on the host), the ST-Link may be keeping the CPU halted. Power cycle the board.
 
 On Linux, probe-rs needs access to the ST-Link USB device. See the [probe-rs setup guide](https://probe.rs/docs/getting-started/probe-setup/) for the udev rules.

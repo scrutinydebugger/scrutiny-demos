@@ -143,8 +143,9 @@ fn OTG_FS() {
 
     state.device.poll(&mut [&mut state.serial]);
 
+    // Always drained, a packet left in the USB peripheral keeps the interrupt flag set.
+    receive(state);
     if state.device.state() == UsbDeviceState::Configured {
-        receive(state);
         transmit(state);
     } else {
         drop_tx_data(state);
@@ -157,10 +158,7 @@ fn OTG_FS() {
 fn receive(state: &mut UsbIsrState) {
     loop {
         let mut buffer = [0u8; MAX_PACKET_SIZE];
-        let len = match state.serial.read(&mut buffer) {
-            Ok(len) => len,
-            Err(_) => 0,
-        };
+        let len = state.serial.read(&mut buffer).unwrap_or_default();
         if len == 0 {
             break;
         }
@@ -194,13 +192,10 @@ fn transmit(state: &mut UsbIsrState) {
             break;
         }
 
-        let written = match state
+        let written = state
             .serial
             .write(&state.tx_pending[state.tx_pending_offset..state.tx_pending_len])
-        {
-            Ok(len) => len,
-            Err(_) => 0,
-        };
+            .unwrap_or_default();
         if written == 0 {
             break; // Serial port full. The interrupt of the completed transfer resumes the transmission.
         }

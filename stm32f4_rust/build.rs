@@ -1,10 +1,10 @@
-//    build.rs
-//        Makes memory.x available to the cortex-m-rt linker script
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    build.rs
+//!        Makes memory.x available to the cortex-m-rt linker script
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use std::env;
 use std::fs;

@@ -66,7 +66,7 @@ pub struct Io {
     pub led_orange: PD13<Output>,
     pub led_red: PD14<Output>,
     pub led_blue: PD15<Output>,
-    /// Heartbeat. Used to measure the main loop timing with a scope.
+    /// Toggled every heartbeat half period. Used to check the heartbeat period with a scope.
     pub heartbeat_timing_pin: PC9<Output>,
 }
 
