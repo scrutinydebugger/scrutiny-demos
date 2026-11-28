@@ -32,10 +32,6 @@ static LOOP_HANDLERS: [&LoopHandler; 3] = [LOOP_1KHZ.handler(), LOOP_10KHZ.handl
 pub struct ScrutinyIntegration {
     main_handler: MainHandler<'static, 'static>,
     usb: UsbSerial,
-    /// Data popped from the main handler that the USB serial port did not accept yet.
-    tx_pending: [u8; CHUNK_SIZE],
-    tx_pending_len: usize,
-    tx_pending_offset: usize,
 }
 
 impl ScrutinyIntegration {
@@ -52,53 +48,25 @@ impl ScrutinyIntegration {
         config.display_name = "STM32F4 Rust Bare Metal Demo";
 
         let main_handler = defmt::unwrap!(MainHandler::new(config), "Invalid Scrutiny configuration");
-        Self {
-            main_handler,
-            usb,
-            tx_pending: [0; CHUNK_SIZE],
-            tx_pending_len: 0,
-            tx_pending_offset: 0,
-        }
+        Self { main_handler, usb }
     }
 
-    /// Services the USB serial port, moves data between it and Scrutiny, then runs the main handler. Never blocks.
+    /// Moves data between the USB serial port and Scrutiny, then runs the main handler. Never blocks.
     pub fn process(&mut self, timestep_100ns: u32) {
-        self.usb.poll();
+        let mut buffer = [0u8; CHUNK_SIZE];
 
-        let mut rx_buffer = [0u8; CHUNK_SIZE];
-        let rx_len = self.usb.read(&mut rx_buffer);
+        let rx_len = self.usb.read(&mut buffer);
         if rx_len > 0 {
-            self.main_handler.receive_data(&rx_buffer[..rx_len]);
+            self.main_handler.receive_data(&buffer[..rx_len]);
         }
 
         self.main_handler.process(timestep_100ns);
 
-        if self.usb.is_connected() {
-            self.send_data();
-        } else {
-            self.drop_data();
-        }
-    }
-
-    /// Pops data from the main handler only when the previous chunk is fully accepted, so that no data is lost.
-    fn send_data(&mut self) {
-        if self.tx_pending_offset == self.tx_pending_len && self.main_handler.data_to_send() > 0 {
-            self.tx_pending_len = self.main_handler.pop_data(&mut self.tx_pending) as usize;
-            self.tx_pending_offset = 0;
-        }
-
-        if self.tx_pending_offset < self.tx_pending_len {
-            let written = self.usb.write(&self.tx_pending[self.tx_pending_offset..self.tx_pending_len]);
-            self.tx_pending_offset += written;
-        }
-    }
-
-    /// Discards anything produced while no host is connected.
-    fn drop_data(&mut self) {
-        self.tx_pending_len = 0;
-        self.tx_pending_offset = 0;
-        while self.main_handler.data_to_send() > 0 {
-            self.main_handler.pop_data(&mut self.tx_pending);
+        // Only pop what the TX queue can accept so that no data is lost.
+        let max_len = core::cmp::min(buffer.len(), self.usb.tx_free_space());
+        if max_len > 0 && self.main_handler.data_to_send() > 0 {
+            let len = self.main_handler.pop_data(&mut buffer[..max_len]) as usize;
+            self.usb.write(&buffer[..len]);
         }
     }
 }

@@ -23,14 +23,15 @@ Connection parameters:
 | ``src/main.rs``                 | Clock tree configuration and initialization of every module                                     |
 | ``src/app.rs``                  | The application: variables shared with Scrutiny, main loop and work done in each interrupt      |
 | ``src/scrutiny_integration.rs`` | Scrutiny configuration, loop handlers and bridge between the USB serial port and the main handler |
-| ``src/usb_serial.rs``           | USB CDC-ACM device polled from the main loop                                                    |
+| ``src/usb_serial.rs``           | USB CDC-ACM device serviced by the OTG_FS interrupt                                             |
 | ``src/accelerometer.rs``        | Driver for the accelerometer of the LSM303 e-compass, on I2C1                                   |
 | ``src/timer_isr.rs``            | Hardware timers generating the periodic interrupts                                              |
 | ``src/volatile_cell.rs``        | Cell read and written with volatile accesses, for variables that can be changed by the debugger |
 | ``xtask/src/main.rs``           | Build tasks: build with Scrutiny post build steps, flash                                        |
 | ``memory.x``, ``build.rs``      | Memory layout of the STM32F411VE given to the ``cortex-m-rt`` linker script                     |
 
-The USB stack does not use interrupts. It is polled by the main loop, which also owns the Scrutiny main handler, so no buffering is needed between them.
+The USB stack runs in the OTG_FS interrupt (priority 3, below the timer interrupts). It exchanges data with the main loop through two lock free byte queues (``heapless::spsc``),
+so the USB traffic does not depend on the speed of the main loop and the main loop never masks the interrupts. After queuing data to send, the main loop triggers the OTG_FS interrupt by software.
 
 Each interrupt owns its timer and its timing pin. They are handed over from ``main()`` once, then the interrupts never take a lock,
 so the 10KHz interrupt can always preempt the 1KHz interrupt. Only the variables shared with Scrutiny live in the global ``APP``.

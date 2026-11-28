@@ -27,7 +27,7 @@
             "docstring": "Integration of scrutiny-embedded-rust. Bridges the USB serial port to the Scrutiny main handler"
         },
         "src/usb_serial.rs": {
-            "docstring": "USB virtual serial port (CDC-ACM) polled from the main loop"
+            "docstring": "USB virtual serial port (CDC-ACM) serviced by the OTG_FS interrupt, exposed to the main loop through byte queues"
         },
         "src/accelerometer.rs": {
             "docstring": "Driver for the accelerometer of the LSM303 e-compass of the Discovery board, read through I2C1"

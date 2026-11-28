@@ -36,7 +36,7 @@ static TASK_10KHZ_HANDOVER: Mutex<RefCell<Option<Task10kHz>>> = Mutex::new(RefCe
 
 /// Configures TIM3 at 1 kHz and TIM4 at 10 kHz and enables their update interrupt.
 pub fn start(
-    mut nvic: NVIC,
+    nvic: &mut NVIC,
     tim3: TIM3,
     tim4: TIM4,
     timing_pin_1khz: PC7<Output>,

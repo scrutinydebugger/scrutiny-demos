@@ -72,7 +72,8 @@ fn main() -> ! {
         (gpioa.pa11, gpioa.pa12),
         &rcc.clocks,
     );
-    let usb_serial = usb_serial::UsbSerial::new(usb);
+    let mut nvic = cp.NVIC;
+    let usb_serial = usb_serial::start(usb, &mut nvic);
 
     // Scrutiny must exist before the timers start, the interrupts run the Scrutiny loop handlers.
     let scrutiny = scrutiny_integration::ScrutinyIntegration::new(usb_serial);
@@ -81,7 +82,7 @@ fn main() -> ! {
     let mut time_reference = dp.TIM2.counter_us(&mut rcc);
     defmt::unwrap!(time_reference.start(u32::MAX.micros()));
 
-    timer_isr::start(cp.NVIC, dp.TIM3, dp.TIM4, timing_pin_1khz, timing_pin_10khz, &mut rcc);
+    timer_isr::start(&mut nvic, dp.TIM3, dp.TIM4, timing_pin_1khz, timing_pin_10khz, &mut rcc);
 
     app::run_main_loop(io, accelerometer, scrutiny, time_reference)
 }
