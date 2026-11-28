@@ -1,14 +1,11 @@
-//    main.rs
-//        Build tasks of the demo: build with Scrutiny post build steps and flash. Invoked with "cargo xtask"
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
-
-//! Usage:
-//!  - `cargo xtask build` : Builds the firmware in release mode, tags it with its firmware ID and generates the SFD.
-//!  - `cargo xtask flash` : Flashes the tagged firmware with probe-rs. Does not build.
+//!    main.rs
+//!        Build tasks of the demo: build with Scrutiny post build steps and flash. Invoked
+//!        with "cargo xtask"
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use std::env;
 use std::fs;

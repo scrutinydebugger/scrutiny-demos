@@ -1,10 +1,11 @@
-//    volatile_cell.rs
-//        A cell read and written with volatile accesses, for variables that can be changed by the debugger
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    volatile_cell.rs
+//!        A cell read and written with volatile accesses, for variables that can be changed
+//!        by the debugger
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use core::cell::UnsafeCell;
 use core::ptr::{read_volatile, write_volatile};

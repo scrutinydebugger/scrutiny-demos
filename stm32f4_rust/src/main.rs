@@ -1,10 +1,11 @@
-//    main.rs
-//        Entry point. Initializes the hardware, the USB serial port, Scrutiny and the periodic interrupts
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    main.rs
+//!        Entry point. Initializes the hardware, the USB serial port, Scrutiny and the periodic
+//!        interrupts
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 #![no_std]
 #![no_main]

@@ -1,10 +1,11 @@
-//    app.rs
-//        The application: variables shared with Scrutiny, main loop and work done in each periodic interrupt
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    app.rs
+//!        The application: variables shared with Scrutiny, main loop and work done in each
+//!        periodic interrupt
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use stm32f4xx_hal::gpio::{Input, Output, PA0, PC9, PD12, PD13, PD14, PD15, PinState};
 use stm32f4xx_hal::pac::TIM2;

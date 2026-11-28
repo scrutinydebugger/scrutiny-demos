@@ -1,10 +1,11 @@
-//    accelerometer.rs
-//        Driver for the accelerometer of the LSM303 e-compass of the Discovery board, read through I2C1
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    accelerometer.rs
+//!        Driver for the accelerometer of the LSM303 e-compass of the Discovery board, read
+//!        through I2C1
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use stm32f4xx_hal::i2c::{Error, I2c};
 use stm32f4xx_hal::pac::I2C1;

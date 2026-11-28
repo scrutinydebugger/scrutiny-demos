@@ -1,10 +1,11 @@
-//    usb_serial.rs
-//        USB virtual serial port (CDC-ACM) serviced by the OTG_FS interrupt, exposed to the main loop through byte queues
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    usb_serial.rs
+//!        USB virtual serial port (CDC-ACM) serviced by the OTG_FS interrupt, exposed to the
+//!        main loop through byte queues
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use core::cell::RefCell;
 use critical_section::Mutex;

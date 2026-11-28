@@ -41,5 +41,6 @@
         "xtask/src/main.rs": {
             "docstring": "Build tasks of the demo: build with Scrutiny post build steps and flash. Invoked with \"cargo xtask\""
         }
-    }
+    },
+    "authors": {}
 }

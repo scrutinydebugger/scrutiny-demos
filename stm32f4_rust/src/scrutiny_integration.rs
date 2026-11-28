@@ -1,10 +1,11 @@
-//    scrutiny_integration.rs
-//        Integration of scrutiny-embedded-rust. Bridges the USB serial port to the Scrutiny main handler
-//
-//   - License : MIT - See LICENSE file
-//   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
-//
-//    Copyright (c) 2026 Scrutiny Debugger
+//!    scrutiny_integration.rs
+//!        Integration of scrutiny-embedded-rust. Bridges the USB serial port to the Scrutiny
+//!        main handler
+//!
+//!   - License : MIT - See LICENSE file
+//!   - Project : Scrutiny Debugger (github.com/scrutinydebugger/scrutiny-demos)
+//!
+//!    Copyright (c) 2026 Scrutiny Debugger
 
 use scrutiny_embedded_rust::config::Config;
 use scrutiny_embedded_rust::loop_handler::{FixedFreqLoopHandler, LoopHandler, VariableFreqLoopHandler};
