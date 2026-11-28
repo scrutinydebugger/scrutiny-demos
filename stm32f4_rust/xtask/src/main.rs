@@ -19,7 +19,7 @@ use std::process::{Command, ExitCode};
 const FIRMWARE_NAME: &str = "stm32f4_rust_demo";
 const TARGET: &str = "thumbv7em-none-eabihf";
 const CHIP: &str = "STM32F411VETx";
-const SFD_PROJECT_NAME: &str = "STM32F4 Rust Demo";
+const SFD_PROJECT_NAME: &str = "STM32F4 Rust Bare Metal Demo";
 const SFD_VERSION: &str = "1.0";
 
 /// Paths of every file involved in the build and flash tasks.
@@ -115,7 +115,6 @@ fn postbuild(paths: &Paths) -> Result<(), String> {
         .arg(&paths.tagged_elf);
     run(&mut tag_firmware_id)?;
 
-    // Some Embassy internals cannot be parsed and are reported as errors. They are skipped and are harmless.
     let mut elf2varmap = Command::new("scrutiny");
     elf2varmap
         .arg("elf2varmap")

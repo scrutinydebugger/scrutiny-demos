@@ -19,15 +19,13 @@ bench = false
 [dependencies]
 scrutiny-embedded-rust = { git = "https://github.com/scrutinydebugger/scrutiny-embedded-rust", branch = "master" }
 
-embassy-stm32 = { version = "0.6.0", features = ["stm32f411ve", "memory-x", "time-driver-tim2", "exti", "defmt", "unstable-pac", "rt"] }
-embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread", "defmt"] }
-embassy-time = { version = "0.5.1", features = ["tick-hz-1_000_000", "defmt"] }
-embassy-usb = { version = "0.6.0", features = ["defmt"] }
-embassy-futures = "0.1.2"
-embassy-sync = "0.8.0"
+stm32f4xx-hal = { version = "0.23.0", features = ["stm32f411", "usb_fs", "defmt"] }
+usb-device = "0.3.2"
+usbd-serial = "0.2.2"
 
-cortex-m = { version = "0.7.7", features = ["inline-asm", "critical-section-single-core"] }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = "0.7.5"
+critical-section = "1.2.0"
 defmt = "1.0.1"
 defmt-rtt = "1.0.0"
 panic-probe = { version = "1.0.0", features = ["print-defmt"] }

@@ -9,56 +9,79 @@
 #![no_std]
 #![no_main]
 
+mod accelerometer;
 mod app;
 mod scrutiny_integration;
 mod timer_isr;
 mod usb_serial;
 mod volatile_cell;
 
-use embassy_executor::Spawner;
-use embassy_stm32::gpio::{Input, Level, Output, Pull, Speed};
-use embassy_stm32::rcc;
-use embassy_stm32::time::Hertz;
+use cortex_m_rt::entry;
+use stm32f4xx_hal::i2c::I2c;
+use stm32f4xx_hal::otg_fs::USB;
+use stm32f4xx_hal::pac;
+use stm32f4xx_hal::prelude::*;
+use stm32f4xx_hal::rcc;
 use {defmt_rtt as _, panic_probe as _};
 
 /// Clock tree for the 8 MHz HSE of the Discovery board: SYSCLK = 96 MHz, USB = 48 MHz.
-fn make_clock_config() -> embassy_stm32::Config {
-    let mut config = embassy_stm32::Config::default();
-    config.rcc.hse = Some(rcc::Hse {
-        freq: Hertz(8_000_000),
-        mode: rcc::HseMode::Oscillator,
-    });
-    config.rcc.pll_src = rcc::PllSource::HSE;
-    config.rcc.pll = Some(rcc::Pll {
-        prediv: rcc::PllPreDiv::DIV4,   // 8 MHz / 4 = 2 MHz
-        mul: rcc::PllMul::MUL192,       // 2 MHz * 192 = 384 MHz
-        divp: Some(rcc::PllPDiv::DIV4), // 384 MHz / 4 = 96 MHz
-        divq: Some(rcc::PllQDiv::DIV8), // 384 MHz / 8 = 48 MHz
-        divr: None,
-    });
-    config.rcc.sys = rcc::Sysclk::PLL1_P;
-    config.rcc.ahb_pre = rcc::AHBPrescaler::DIV1;
-    config.rcc.apb1_pre = rcc::APBPrescaler::DIV2; // 48 MHz bus, 96 MHz timers
-    config.rcc.apb2_pre = rcc::APBPrescaler::DIV1;
-    config
+fn make_clock_config() -> rcc::Config {
+    rcc::Config::hse(8.MHz())
+        .sysclk(96.MHz())
+        .hclk(96.MHz())
+        .pclk1(48.MHz()) // 96 MHz timers
+        .pclk2(96.MHz())
+        .require_pll48clk()
 }
 
-#[embassy_executor::main]
-async fn main(spawner: Spawner) {
-    let p = embassy_stm32::init(make_clock_config());
-    defmt::info!("Scrutiny STM32F4 Rust demo started");
+#[entry]
+fn main() -> ! {
+    let dp = defmt::unwrap!(pac::Peripherals::take());
+    let cp = defmt::unwrap!(cortex_m::Peripherals::take());
+    let mut rcc = dp.RCC.freeze(make_clock_config());
+    defmt::info!("Scrutiny STM32F4 Rust bare metal demo started");
+
+    let gpioa = dp.GPIOA.split(&mut rcc);
+    let gpiob = dp.GPIOB.split(&mut rcc);
+    let gpioc = dp.GPIOC.split(&mut rcc);
+    let gpiod = dp.GPIOD.split(&mut rcc);
 
     let io = app::Io {
-        user_button: Input::new(p.PA0, Pull::None),
-        led_green: Output::new(p.PD12, Level::Low, Speed::Low),
-        led_orange: Output::new(p.PD13, Level::Low, Speed::Low),
-        led_red: Output::new(p.PD14, Level::Low, Speed::Low),
-        led_blue: Output::new(p.PD15, Level::Low, Speed::Low),
+        user_button: gpioa.pa0.into_floating_input(),
+        led_green: gpiod.pd12.into_push_pull_output(),
+        led_orange: gpiod.pd13.into_push_pull_output(),
+        led_red: gpiod.pd14.into_push_pull_output(),
+        led_blue: gpiod.pd15.into_push_pull_output(),
+        heartbeat_timing_pin: gpioc.pc9.into_push_pull_output(),
+    };
+    let timing_pin_1khz = gpioc.pc7.into_push_pull_output();
+    let timing_pin_10khz = gpioc.pc6.into_push_pull_output();
+
+    // Same bus speed as the ST BSP.
+    let i2c = I2c::new(dp.I2C1, (gpiob.pb6, gpiob.pb9), 100.kHz(), &mut rcc);
+    let accelerometer = match accelerometer::Accelerometer::new(i2c) {
+        Ok(accelerometer) => Some(accelerometer),
+        Err(e) => {
+            defmt::warn!("Accelerometer not available: {}", defmt::Debug2Format(&e));
+            None
+        }
     };
 
-    usb_serial::init(spawner, p.USB_OTG_FS, p.PA12, p.PA11);
-    let scrutiny = scrutiny_integration::ScrutinyIntegration::new();
-    timer_isr::start(p.TIM3, p.TIM4);
+    let usb = USB::new(
+        (dp.OTG_FS_GLOBAL, dp.OTG_FS_DEVICE, dp.OTG_FS_PWRCLK),
+        (gpioa.pa11, gpioa.pa12),
+        &rcc.clocks,
+    );
+    let usb_serial = usb_serial::UsbSerial::new(usb);
 
-    app::APP.run_main_loop(io, scrutiny).await
+    // Scrutiny must exist before the timers start, the interrupts run the Scrutiny loop handlers.
+    let scrutiny = scrutiny_integration::ScrutinyIntegration::new(usb_serial);
+
+    // Free running 32 bits counter at 1 MHz. Time reference of the main loop.
+    let mut time_reference = dp.TIM2.counter_us(&mut rcc);
+    defmt::unwrap!(time_reference.start(u32::MAX.micros()));
+
+    timer_isr::start(cp.NVIC, dp.TIM3, dp.TIM4, timing_pin_1khz, timing_pin_10khz, &mut rcc);
+
+    app::run_main_loop(io, accelerometer, scrutiny, time_reference)
 }

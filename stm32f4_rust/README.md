@@ -1,12 +1,13 @@
-# STM32F4 Rust Demo
+# STM32F4 Rust Bare Metal Demo
 
 This project demonstrates the integration of Scrutiny on an STM32F411 Discovery board in Rust, using [scrutiny-embedded-rust](https://github.com/scrutinydebugger/scrutiny-embedded-rust).
-It runs on the [Embassy](https://embassy.dev) framework, builds with Cargo and flashes with [probe-rs](https://probe.rs).
+It is a bare metal application, without async runtime: a main loop and two timer interrupts. It uses [stm32f4xx-hal](https://github.com/stm32-rs/stm32f4xx-hal), builds with Cargo and flashes with [probe-rs](https://probe.rs).
+See ``stm32f4_rust_embassy`` for the same demo built on the Embassy framework.
 
-The application is a base application meant to be expanded. It exposes the onboard LEDs, the user button and the iteration count of each loop
+The application is a base application meant to be expanded. It exposes the onboard LEDs, the user button, the onboard accelerometer and the iteration count of each loop
 in global variables. Aliases are added on top of these, making them accessible through Scrutiny with user-friendly paths such as ``/IO/Output/LED Red (LD5)``
 
-Communication is handled via a USB virtual serial port (CDC-ACM) exposed on the user USB connector (CN5) using ``embassy-usb``. The serial configuration on the host machine is ignored.
+Communication is handled via a USB virtual serial port (CDC-ACM) exposed on the user USB connector (CN5) using ``usb-device`` and ``usbd-serial``. The serial configuration on the host machine is ignored.
 
 Connection parameters:
  - **Port** : &lt;port name&gt;
@@ -17,24 +18,26 @@ Connection parameters:
 
 ## Architecture
 
-| File                          | Content                                                                                           |
-|-------------------------------|---------------------------------------------------------------------------------------------------|
-| ``src/main.rs``               | Clock tree configuration and initialization of every module                                       |
-| ``src/app.rs``                | The application: main loop, work done in each interrupt and variables exposed to Scrutiny         |
+| File                            | Content                                                                                         |
+|---------------------------------|-------------------------------------------------------------------------------------------------|
+| ``src/main.rs``                 | Clock tree configuration and initialization of every module                                     |
+| ``src/app.rs``                  | The application: variables shared with Scrutiny, main loop and work done in each interrupt      |
 | ``src/scrutiny_integration.rs`` | Scrutiny configuration, loop handlers and bridge between the USB serial port and the main handler |
-| ``src/usb_serial.rs``         | USB CDC-ACM device running in Embassy async tasks                                                 |
-| ``src/timer_isr.rs``          | Hardware timers generating the periodic interrupts                                                |
-| ``src/volatile_cell.rs``      | Cell read and written with volatile accesses, for variables that can be changed by the debugger   |
-| ``xtask/src/main.rs``         | Build tasks: build with Scrutiny post build steps, flash                                          |
+| ``src/usb_serial.rs``           | USB CDC-ACM device polled from the main loop                                                    |
+| ``src/accelerometer.rs``        | Driver for the accelerometer of the LSM303 e-compass, on I2C1                                   |
+| ``src/timer_isr.rs``            | Hardware timers generating the periodic interrupts                                              |
+| ``src/volatile_cell.rs``        | Cell read and written with volatile accesses, for variables that can be changed by the debugger |
+| ``xtask/src/main.rs``           | Build tasks: build with Scrutiny post build steps, flash                                        |
+| ``memory.x``, ``build.rs``      | Memory layout of the STM32F411VE given to the ``cortex-m-rt`` linker script                     |
 
-The USB stack runs in async tasks. It exchanges data with the main loop through two byte FIFOs (``embassy_sync::pipe::Pipe``) so that the main loop never blocks.
-The main loop runs as fast as possible and yields to the USB tasks once per iteration.
+The USB stack does not use interrupts. It is polled by the main loop, which also owns the Scrutiny main handler, so no buffering is needed between them.
 
-``scrutiny-embedded-rust`` is fetched from GitHub by Cargo (see ``Cargo.toml``).
+Each interrupt owns its timer and its timing pin. They are handed over from ``main()`` once, then the interrupts never take a lock,
+so the 10KHz interrupt can always preempt the 1KHz interrupt. Only the variables shared with Scrutiny live in the global ``APP``.
 
 ## Timings
 
-TIM2 is used by the Embassy time driver at 1 MHz (``embassy-time``, feature ``tick-hz-1_000_000``) and is used as a time reference for Scrutiny with microsecond precision.
+TIM2 runs as a free running 32 bits counter at 1 MHz and is used as a time reference for Scrutiny with microsecond precision.
 
 | Loop          | Source                    | Scrutiny loop handler     | Interrupt priority |
 |---------------|---------------------------|---------------------------|--------------------|
@@ -42,14 +45,17 @@ TIM2 is used by the Embassy time driver at 1 MHz (``embassy-time``, feature ``ti
 | 1KHz          | TIM3 update interrupt     | Fixed frequency (1 kHz)   | 2                  |
 | Idle          | Main loop (thread mode)   | Variable frequency        | -                  |
 
-The periodic tasks are plain interrupt handlers rather than async tasks to get the lowest possible jitter on the embedded graphs.
+The timings can be checked with a scope on these outputs:
+
+| Pin   | Signal                                                                                   |
+|-------|------------------------------------------------------------------------------------------|
+| PC7   | High while the 1KHz interrupt runs. Period and execution time of the interrupt           |
+| PC6   | High while the 10KHz interrupt runs. Period and execution time of the interrupt          |
+| PC9   | Toggled with the green LED heartbeat. 1 sec period with the default half period (500 ms) |
 
 ## Variables exposed to Scrutiny
 
-Rust mangles the symbol names with a hash that depends on the compiler and on the crate metadata. To keep the alias paths stable across builds,
-the variables are members of the global ``APP`` in ``src/app.rs``, declared with ``#[unsafe(no_mangle)]``. This also prevents the optimizer from removing the variables that are only written by the debugger.
-
-The members are ``VolatileCell`` (``src/volatile_cell.rs``), so the program always sees a value written by the debugger. In the varmap, the value of a member is found under ``APP/<member>/value/value``.
+The variables are members of the global ``APP`` in ``src/app.rs``. The members are ``VolatileCell`` (``src/volatile_cell.rs``), so the program always sees a value written by the debugger.
 
 | Alias                                     | Variable                                    | Access     |
 |-------------------------------------------|---------------------------------------------|------------|
@@ -61,8 +67,15 @@ The members are ``VolatileCell`` (``src/volatile_cell.rs``), so the program alwa
 | ``/IO/Output/LED Red (LD5)``              | ``app::APP.led_red_on``                     | Read/Write |
 | ``/IO/Output/LED Blue (LD6)``             | ``app::APP.led_blue_on``                    | Read/Write |
 | ``/Heartbeat/Green LED half period (ms)`` | ``app::APP.led_blink_half_period_ms``       | Read/Write |
+| ``/IMU/Accel_X (G)``                      | ``app::APP.accel_x_g``                      | Read       |
+| ``/IMU/Accel_Y (G)``                      | ``app::APP.accel_y_g``                      | Read       |
+| ``/IMU/Accel_Z (G)``                      | ``app::APP.accel_z_g``                      | Read       |
 
 The green LED (LD4) blinks in the main loop as a heartbeat.
+
+The accelerometer of the LSM303 e-compass is read on I2C1 (SCL: PB6, SDA: PB9) at 100 kHz with the configuration of the ST BSP used by the C demo:
+400 Hz output data rate, +/-4 g full scale, high resolution, axes rotated to match the orientation of the board.
+It is read once per iteration of the main loop with a blocking I2C transfer, which slows down the main loop. If the accelerometer does not answer at startup, a warning is logged and the values stay at 0.
 
 ## Required hardware
 
@@ -74,11 +87,6 @@ The green LED (LD4) blinks in the main loop as a heartbeat.
 - Rust (stable) through ``rustup``. The ``thumbv7em-none-eabihf`` target is installed automatically from ``rust-toolchain.toml``
 - [probe-rs](https://probe.rs) : ``cargo install probe-rs-tools --locked``
 - Scrutiny (``scrutiny`` in the PATH) for the post build steps
-
-## Prebuilt binary
-
-The prebuilt binary (ready to be flashed) and the Scrutiny Firmware File (.sfd) to be loaded onto the server can be found in the ``./prebuilt`` directory.
-The debug symbols have been stripped from the prebuilt ``.elf`` file as they are only required to generate the ``.sfd``.
 
 ## Building
 
@@ -92,8 +100,6 @@ This builds the firmware in release mode and runs the Scrutiny post build steps.
 
 The release profile keeps the debug symbols (``debug = 2``) as they are needed to generate the SFD. They are not flashed on the device.
 DWARF v4 is forced in ``.cargo/config.toml``.
-
-The post build step reports errors for some Embassy internal variables that cannot be parsed. They are skipped and do not affect the demo.
 
 A plain ``cargo build --release`` only builds the firmware, without the post build steps.
 

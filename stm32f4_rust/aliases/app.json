@@ -30,5 +30,14 @@
         "target": "/static/stm32f4_rust_demo/app/APP/led_blink_half_period_ms",
         "min": 10,
         "max": 5000
+    },
+    "/IMU/Accel_X (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_x_g"
+    },
+    "/IMU/Accel_Y (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_y_g"
+    },
+    "/IMU/Accel_Z (G)": {
+        "target": "/static/stm32f4_rust_demo/app/APP/accel_z_g"
     }
 }
