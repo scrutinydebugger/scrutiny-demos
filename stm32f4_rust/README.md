@@ -2,7 +2,6 @@
 
 This project demonstrates the integration of Scrutiny on an STM32F411 Discovery board in Rust, using [scrutiny-embedded-rust](https://github.com/scrutinydebugger/scrutiny-embedded-rust).
 It is a bare metal application, without async runtime: a main loop and two timer interrupts. It uses [stm32f4xx-hal](https://github.com/stm32-rs/stm32f4xx-hal), builds with Cargo and flashes with [probe-rs](https://probe.rs).
-See ``stm32f4_rust_embassy`` for the same demo built on the Embassy framework.
 
 The application is a base application meant to be expanded. It exposes the onboard LEDs, the user button, the onboard accelerometer and the iteration count of each loop
 in global variables. Aliases are added on top of these, making them accessible through Scrutiny with user-friendly paths such as ``/IO/Output/LED Red (LD5)``
